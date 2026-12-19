@@ -7,5 +7,5 @@ public record BoardResponse(
         String title,
         String color,
         String description,
-        List<TaskResponse> tasks
+        List<CardResponse> tasks
 ) {}

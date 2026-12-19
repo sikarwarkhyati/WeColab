@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString(exclude = {"owner", "tasks", "columns", "members"})
+@ToString(exclude = { "owner", "columns", "members", "labels" })
 public class Board {
 
     @Id
@@ -34,19 +34,25 @@ public class Board {
     @JoinColumn(name = "owner_id")
     private User owner;
 
+    // Cards belong to a BoardList, not directly to a Board (per List -> Cards) —
+    // reach them via columns -> BoardList.cards, there's no direct Board -> Card
+    // link.
     @Builder.Default
     @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Task> tasks = new ArrayList<>();
+    @OrderBy("position ASC")
+    private List<BoardList> columns = new ArrayList<>();
 
     @Builder.Default
     @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BoardColumn> columns = new ArrayList<>();
+    private List<Member> members = new ArrayList<>();
 
+    // Inverse side of Label.board — labels are scoped to a board.
     @Builder.Default
     @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BoardMember> members = new ArrayList<>();
+    private List<Label> labels = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
+
 }

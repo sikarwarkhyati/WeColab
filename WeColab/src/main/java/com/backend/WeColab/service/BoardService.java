@@ -2,10 +2,11 @@ package com.backend.WeColab.service;
 
 import com.backend.WeColab.dto.BoardRequest;
 import com.backend.WeColab.dto.BoardResponse;
-import com.backend.WeColab.dto.TaskResponse;
+import com.backend.WeColab.dto.CardResponse;
 import com.backend.WeColab.entity.Board;
+import com.backend.WeColab.entity.BoardRole;
 import com.backend.WeColab.repository.BoardRepository;
-import com.backend.WeColab.repository.TaskRepository;
+import com.backend.WeColab.repository.CardRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,7 +20,7 @@ import java.util.List;
 public class BoardService {
 
     private final BoardRepository boardRepository;
-    private final TaskRepository taskRepository;
+    private final CardRepository taskRepository;
 
     @Transactional(readOnly = true)
     public List<BoardResponse> getAllBoards() {
@@ -35,6 +36,8 @@ public class BoardService {
                 .color(request.color())
                 .description(request.description())
                 .build();
+        // logged in user should be able to set the role of the board, but for now, we
+        // will set it to OWNER
         return toResponse(boardRepository.save(board));
     }
 
@@ -47,17 +50,16 @@ public class BoardService {
     }
 
     private BoardResponse toResponse(Board board) {
-        List<TaskResponse> tasks = taskRepository
-                .findByBoardIdOrderByCreatedAtAsc(board.getId())
+        List<CardResponse> tasks = taskRepository
+                .findByBoardListBoardIdOrderByCreatedAtAsc(board.getId())
                 .stream()
-                .map(t -> new TaskResponse(t.getId(), t.getTitle()))
+                .map(t -> new CardResponse(t.getId(), t.getTitle()))
                 .toList();
         return new BoardResponse(
                 board.getId(),
                 board.getTitle(),
                 board.getColor(),
                 board.getDescription(),
-                tasks
-        );
+                tasks);
     }
 }
